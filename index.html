@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DU FBS Question Paper Archive</title>
+  <meta name="description" content="A premium online repository for Dhaka University Faculty of Business Studies students to download, search, and upload midterm and final exam papers.">
+  
+  <!-- Google Fonts Preconnect -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <!-- Font Awesome for sleek modern icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Link custom premium styles -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+
+  <!-- Auth Overlay — shown before login -->
+  <div id="authOverlay" class="auth-overlay">
+    <div class="auth-card">
+      <div class="auth-logo-row">
+        <div class="logo-icon">FBS</div>
+        <div>
+          <div class="auth-brand-main">DU FBS Archive</div>
+          <div class="auth-brand-sub">Question Paper Database</div>
+        </div>
+      </div>
+      <h1 class="auth-heading">Sign In to Continue</h1>
+      <p class="auth-desc">Access past question papers for the Faculty of Business Studies, Dhaka University. Sign in with your university Google account.</p>
+
+      <!-- Google renders its button here -->
+      <div id="googleSignInBtn" class="google-btn-wrap"></div>
+
+      <div id="authErrorMsg" class="auth-error-msg" style="display:none;"></div>
+
+      <div class="auth-domains-note">
+        <i class="fa-solid fa-circle-check"></i>
+        Allowed domains: <strong>@ais &nbsp;@fin &nbsp;@mkt &nbsp;@mgt &nbsp;@mis &nbsp;@ib &nbsp;@thm &nbsp;@bni &nbsp;@osl</strong> .du.ac.bd
+      </div>
+    </div>
+  </div>
+
+  <!-- Ambient Blurry Background Blobs -->
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="logo-icon">FBS</div>
+      <div class="nav-logo-text">
+        <span class="logo-main">DU FBS Archive</span>
+        <span class="logo-sub">Question Paper Database</span>
+      </div>
+    </div>
+    
+    <div class="nav-menu" id="navMenu">
+      <button class="nav-item active" data-view="archive">
+        <i class="fa-solid fa-folder-open"></i> Archive
+      </button>
+      <button class="nav-item" data-view="submit">
+        <i class="fa-solid fa-cloud-arrow-up"></i> Submit Paper
+      </button>
+      <button class="nav-item" data-view="admin">
+        <i class="fa-solid fa-user-shield"></i> Admin Portal
+      </button>
+    </div>
+
+    <div class="nav-actions nav-actions-right">
+      <!-- Logged-in user chip (hidden until auth) -->
+      <div class="nav-user-chip" id="navUserChip" style="display:none;">
+        <img id="navUserAvatar" class="nav-user-avatar" src="" alt="" referrerpolicy="no-referrer">
+        <span id="navUserName" class="nav-user-name"></span>
+        <button id="btnGoogleSignOut" class="nav-signout-btn" title="Sign Out">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+      <button id="btnPublicSignIn" class="btn btn-secondary" style="display:none;width:auto;padding:0.4rem 0.75rem;font-size:0.78rem;">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+      </button>
+      <button class="theme-toggle" id="themeToggleBtn" title="Toggle Light/Dark Mode">
+        <i class="fa-solid fa-sun" id="themeIcon"></i>
+      </button>
+      <button class="hamburger-btn" id="hamburgerBtn" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="container">
+
+    <!-- ==========================================
+         VIEW 1: PUBLIC ARCHIVE VIEW
+         ========================================== -->
+    <section id="archiveView" class="view-section active">
+
+      <!-- Smart Search Hero -->
+      <div class="search-hero">
+        <p class="search-hero-label">
+          <i class="fa-solid fa-graduation-cap"></i>
+          Faculty of Business Studies &mdash; Dhaka University
+        </p>
+        <h1 class="search-hero-title">Find Your Past Papers</h1>
+
+        <div class="search-hero-bar">
+          <i class="fa-solid fa-magnifying-glass search-hero-icon"></i>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-hero-input"
+            placeholder="Try &quot;AIS-201&quot;, &quot;Finance Midterm&quot;, &quot;3rd Semester&quot;…"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button id="resetFiltersBtn" class="search-hero-clear" title="Clear all filters">
+            <i class="fa-solid fa-xmark"></i> Clear
+          </button>
+          <span class="search-hero-hint"><kbd>Ctrl</kbd><kbd>K</kbd></span>
+        </div>
+
+        <!-- Compact single-row filter strip -->
+        <div class="filter-strip" id="filterStrip">
+
+          <div class="filter-chip-group">
+            <i class="fa-solid fa-building-columns filter-chip-icon"></i>
+            <select id="deptStripSelect" class="filter-chip-select">
+              <option value="">All Depts</option>
+              <option value="AIS">AIS</option>
+              <option value="Finance">Finance</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Management">Management</option>
+              <option value="MIS">MIS</option>
+              <option value="IB">Intl. Business</option>
+              <option value="THM">Tourism &amp; Hospitality</option>
+              <option value="BI">Banking &amp; Insurance</option>
+              <option value="OSL">OSL</option>
+            </select>
+          </div>
+
+          <span class="filter-strip-divider"></span>
+
+          <div class="filter-chip-group">
+            <i class="fa-solid fa-calendar-days filter-chip-icon"></i>
+            <select id="yearFilter" class="filter-chip-select">
+              <option value="">Any Year</option>
+              <option value="25-26">25-26</option>
+              <option value="24-25">24-25</option>
+              <option value="23-24">23-24</option>
+              <option value="22-23">22-23</option>
+              <option value="21-22">21-22</option>
+              <option value="20-21">20-21</option>
+              <option value="19-20">19-20</option>
+              <option value="18-19">18-19</option>
+              <option value="17-18">17-18</option>
+            </select>
+          </div>
+
+          <span class="filter-strip-divider"></span>
+
+          <div class="filter-chip-group">
+            <i class="fa-solid fa-layer-group filter-chip-icon"></i>
+            <select id="semesterFilter" class="filter-chip-select">
+              <option value="">Any Sem</option>
+              <option value="1st">1st (1-1)</option>
+              <option value="2nd">2nd (1-2)</option>
+              <option value="3rd">3rd (2-1)</option>
+              <option value="4th">4th (2-2)</option>
+              <option value="5th">5th (3-1)</option>
+              <option value="6th">6th (3-2)</option>
+              <option value="7th">7th (4-1)</option>
+              <option value="8th">8th (4-2)</option>
+              <option value="MBA">MBA / PG</option>
+            </select>
+          </div>
+
+          <span class="filter-strip-divider"></span>
+
+          <div class="filter-chip-group">
+            <i class="fa-solid fa-file-circle-check filter-chip-icon"></i>
+            <select id="examFilter" class="filter-chip-select">
+              <option value="">All Exams</option>
+              <option value="Mid 1">Mid 1</option>
+              <option value="Mid 2">Mid 2</option>
+              <option value="Final">Final</option>
+              <option value="Term Test">Term Test</option>
+            </select>
+          </div>
+
+          <span class="filter-strip-divider"></span>
+
+          <div class="filter-chip-group">
+            <i class="fa-solid fa-arrow-up-wide-short filter-chip-icon"></i>
+            <select id="sortSelect" class="filter-chip-select">
+              <option value="newest">Newest</option>
+              <option value="oldest">Oldest</option>
+              <option value="course_asc">Code A–Z</option>
+              <option value="course_desc">Code Z–A</option>
+              <option value="year_desc">Session ↓</option>
+              <option value="year_asc">Session ↑</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Hidden stubs keep existing JS hooks intact -->
+      <div style="display:none;" aria-hidden="true">
+        <div id="deptFilterBar" class="dept-filter-bar">
+          <button class="dept-pill active" data-dept="">All</button>
+          <button class="dept-pill" data-dept="AIS">AIS</button>
+          <button class="dept-pill" data-dept="Finance">Finance</button>
+          <button class="dept-pill" data-dept="Marketing">Marketing</button>
+          <button class="dept-pill" data-dept="Management">Management</button>
+          <button class="dept-pill" data-dept="MIS">MIS</button>
+          <button class="dept-pill" data-dept="IB">IB</button>
+          <button class="dept-pill" data-dept="THM">THM</button>
+          <button class="dept-pill" data-dept="BI">BI</button>
+          <button class="dept-pill" data-dept="OSL">OSL</button>
+        </div>
+        <button id="deptScrollLeft"></button>
+        <button id="deptScrollRight"></button>
+        <div id="filtersPanel" class="filters-panel"></div>
+        <button id="toggleFiltersBtn"></button>
+      </div>
+
+      <div class="papers-count" id="papersCount">Loading papers...</div>
+
+      <!-- Skeletons Loader (Visible when loading data) -->
+      <div id="archiveSkeletonLoader" class="papers-grid">
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+        <div class="skeleton-card"></div>
+      </div>
+
+      <!-- Dynamically Populated Papers Grid -->
+      <div id="papersGrid" class="papers-grid" style="display: none;"></div>
+
+      <!-- Pagination Controls -->
+      <div class="pagination-container" id="paginationContainer" style="display: none;">
+        <button id="prevPageBtn" class="btn btn-secondary btn-pagination" disabled>
+          <i class="fa-solid fa-chevron-left"></i> Prev
+        </button>
+        <span id="paginationInfo" class="pagination-info">Page 1 of 1</span>
+        <button id="nextPageBtn" class="btn btn-secondary btn-pagination" disabled>
+          Next <i class="fa-solid fa-chevron-right"></i>
+        </button>
+      </div>
+
+      <!-- Empty State -->
+      <div id="archiveEmptyState" class="empty-state" style="display: none;">
+        <i class="fa-regular fa-folder-open empty-state-icon"></i>
+        <h3>No Question Papers Found</h3>
+        <p>We couldn't find any papers matching your search filters. Try resetting search fields or uploading a new paper.</p>
+        <button class="btn btn-primary" onclick="document.querySelector('[data-view=submit]').click()" style="width: auto;">
+          <i class="fa-solid fa-cloud-arrow-up"></i> Upload a Paper
+        </button>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VIEW 2: SUBMIT QUESTION PAPER VIEW
+         ========================================== -->
+    <section id="submitView" class="view-section">
+      <div class="form-card">
+        <div class="form-header">
+          <h2>Submit Question Paper</h2>
+          <p>Help other students by contributing past exam papers. Submissions will appear in the public archive once approved by the administrator.</p>
+        </div>
+
+        <!-- Upload Mode Toggle -->
+        <div class="upload-mode-toggle form-group-full" id="uploadModeToggleWrapper">
+          <button type="button" class="mode-btn active" id="modeSingleBtn" data-mode="single">
+            <i class="fa-solid fa-file"></i>
+            <span>Single Paper</span>
+            <small>One course per file</small>
+          </button>
+          <button type="button" class="mode-btn" id="modeMixedBtn" data-mode="mixed">
+            <i class="fa-solid fa-layer-group"></i>
+            <span>Mixed PDF</span>
+            <small>Multiple courses in one PDF</small>
+          </button>
+        </div>
+
+        <!-- Mixed mode info banner -->
+        <div class="mixed-info-banner" id="mixedInfoBanner" style="display:none;">
+          <i class="fa-solid fa-circle-info"></i>
+          <div>
+            <strong>Mixed PDF Mode:</strong> Upload a PDF containing question papers from multiple courses or semesters. Only your department is required — select <em>Mixed</em> for Exam &amp; Semester fields below.
+          </div>
+        </div>
+
+        <form id="paperSubmitForm" class="form-layout" onsubmit="return false;">
+          <!-- Uploader Name -->
+          <div class="filter-group form-group-full">
+            <label for="submitUploader" class="form-input-label">Contributor Name (Optional)</label>
+            <input type="text" id="submitUploader" class="form-control" placeholder="Enter your name (e.g. Masad Moral)">
+          </div>
+
+          <!-- Subject / Dept -->
+          <div class="filter-group">
+            <label for="submitSubject" class="form-input-label">Department *</label>
+            <select id="submitSubject" class="form-control" required>
+              <option value="" disabled selected>Select Department</option>
+              <option value="AIS">Accounting &amp; Information Systems (AIS)</option>
+              <option value="Finance">Finance</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Management">Management Studies</option>
+              <option value="MIS">Management Information Systems (MIS)</option>
+              <option value="IB">International Business (IB)</option>
+              <option value="THM">Tourism &amp; Hospitality Management (THM)</option>
+              <option value="BI">Banking &amp; Insurance (BI)</option>
+              <option value="OSL">Organization Strategy &amp; Leadership (OSL)</option>
+            </select>
+          </div>
+
+          <!-- Academic Year -->
+          <div class="filter-group">
+            <label for="submitYear" class="form-input-label">Exam Year *</label>
+            <select id="submitYear" class="form-control" required>
+              <option value="" disabled selected>Select Session</option>
+              <option value="25-26">25-26</option>
+              <option value="24-25">24-25</option>
+              <option value="23-24">23-24</option>
+              <option value="22-23">22-23</option>
+              <option value="21-22">21-22</option>
+              <option value="20-21">20-21</option>
+              <option value="19-20">19-20</option>
+              <option value="18-19">18-19</option>
+              <option value="17-18">17-18</option>
+            </select>
+          </div>
+
+          <!-- Course Code (hidden in mixed mode) -->
+          <div class="filter-group" id="courseCodeGroup">
+            <label for="submitCourseCode" class="form-input-label">Course Code *</label>
+            <input type="text" id="submitCourseCode" class="form-control" placeholder="e.g. AIS 201" required>
+          </div>
+
+          <!-- Course Title (hidden in mixed mode) -->
+          <div class="filter-group" id="courseTitleGroup">
+            <label for="submitCourseTitle" class="form-input-label">Course Title *</label>
+            <input type="text" id="submitCourseTitle" class="form-control" placeholder="e.g. Intermediate Accounting" required>
+          </div>
+
+          <!-- Semester -->
+          <div class="filter-group">
+            <label for="submitSemester" class="form-input-label">Semester / Term *</label>
+            <select id="submitSemester" class="form-control" required>
+              <option value="" disabled selected>Select Semester</option>
+              <option value="Mixed" id="semesterMixedOption" style="display:none;">Mixed (Multiple Semesters)</option>
+              <option value="1st">1st Semester (1-1)</option>
+              <option value="2nd">2nd Semester (1-2)</option>
+              <option value="3rd">3rd Semester (2-1)</option>
+              <option value="4th">4th Semester (2-2)</option>
+              <option value="5th">5th Semester (3-1)</option>
+              <option value="6th">6th Semester (3-2)</option>
+              <option value="7th">7th Semester (4-1)</option>
+              <option value="8th">8th Semester (4-2)</option>
+              <option value="MBA">MBA / Post-Grad</option>
+            </select>
+          </div>
+
+          <!-- Exam Type -->
+          <div class="filter-group">
+            <label for="submitExamType" class="form-input-label">Exam Type *</label>
+            <select id="submitExamType" class="form-control" required>
+              <option value="" disabled selected>Select Exam Type</option>
+              <option value="Mixed" id="examMixedOption" style="display:none;">Mixed (Multiple Types)</option>
+              <option value="Mid 1">Mid 1</option>
+              <option value="Mid 2">Mid 2</option>
+              <option value="Final">Semester Final</option>
+              <option value="Term Test">Term Test / Quiz</option>
+            </select>
+          </div>
+
+          <!-- Drag and Drop Dropzone -->
+          <div class="filter-group form-group-full">
+            <label class="form-input-label" id="uploadFileLabel">Upload File * (PDF, Image, DOC, DOCX up to 100MB)</label>
+            <div class="upload-dropzone" id="uploadDropzone">
+              <i class="fa-solid fa-cloud-arrow-up upload-icon"></i>
+              <span class="dropzone-text" id="dropzoneText">Drag and drop file here, or click to browse</span>
+              <span style="font-size: 0.75rem; color: var(--text-muted);" id="dropzoneSubText">Accepted formats: PDF, DOC, DOCX, PNG, JPG, JPEG</span>
+              <input type="file" id="submitFileInput" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg" required>
+            </div>
+            
+            <!-- File Info Preview Container -->
+            <div id="fileInfoPreview" class="file-info-preview">
+              <div class="file-info-details">
+                <i class="fa-regular fa-file-pdf" id="filePreviewIcon" style="font-size: 1.5rem; color: var(--du-crimson);"></i>
+                <div>
+                  <div class="file-name-txt" id="filePreviewName">question_paper_2024.pdf</div>
+                  <div class="file-size-txt" id="filePreviewSize">2.4 MB</div>
+                </div>
+              </div>
+              <button type="button" class="btn-remove-file" id="btnRemoveFile" title="Remove file">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress-container" id="submitProgressContainer">
+            <div class="progress-header">
+              <span>Uploading paper file...</span>
+              <span id="submitProgressText">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" id="submitProgressBar"></div>
+            </div>
+          </div>
+
+          <!-- Form Alerts -->
+          <div id="formAlertMessage" class="form-alert"></div>
+
+          <!-- Submit Button -->
+          <div class="form-actions">
+            <button type="submit" id="submitBtn" class="btn btn-primary">
+              <i class="fa-solid fa-paper-plane"></i> Submit Paper For Review
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==========================================
+         VIEW 3: ADMIN PORTAL VIEW
+         ========================================== -->
+    <section id="adminView" class="view-section">
+      
+      <!-- Unauthenticated View: Restricted Access -->
+      <div class="admin-card" id="adminLoginCard">
+        <div class="form-header" style="text-align: center;">
+          <i class="fa-solid fa-ban" style="font-size: 2.5rem; color: #ef4444; margin-bottom: 0.75rem;"></i>
+          <h2>Restricted Access</h2>
+          <p>Access to the administrator dashboard is restricted. Please sign in with an authorized Google account at the home screen to continue.</p>
+        </div>
+      </div>
+
+      <!-- Authenticated View: Admin Dashboard -->
+      <div id="adminDashboard" class="admin-dashboard-container" style="display: none;">
+        
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+          <div class="dashboard-title-area">
+            <h2>Admin Control Panel</h2>
+            <p>Signed in as: <strong id="adminUserText">Administrator</strong></p>
+          </div>
+          <button id="btnAdminLogout" class="btn btn-secondary" style="width: auto;">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+          </button>
+        </div>
+
+        <!-- Dashboard Stats Row -->
+        <div class="dashboard-stats">
+          <div class="stat-box">
+            <span class="stat-value" id="statTotalSubmissions">0</span>
+            <span class="stat-label">Total Submissions</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value pending-color" id="statPendingCount">0</span>
+            <span class="stat-label">Pending Review</span>
+          </div>
+          <div class="stat-box">
+            <span class="stat-value" id="statApprovedCount" style="color: var(--badge-approved-text);">0</span>
+            <span class="stat-label">Approved Database</span>
+          </div>
+        </div>
+
+        <!-- Content Selector Tabs -->
+        <div class="dashboard-tabs-bar">
+          <button class="tab-btn active" data-tab="pendingTab">
+            <i class="fa-solid fa-circle-pause" style="margin-right: 0.25rem;"></i> Pending Review (<span id="pendingTabCount">0</span>)
+          </button>
+          <button class="tab-btn" data-tab="approvedTab">
+            <i class="fa-solid fa-circle-check" style="margin-right: 0.25rem;"></i> Approved database (<span id="approvedTabCount">0</span>)
+          </button>
+          <button class="tab-btn" data-tab="logsTab">
+            <i class="fa-solid fa-clock-rotate-left" style="margin-right: 0.25rem;"></i> Activity Logs
+          </button>
+          <button class="tab-btn" data-tab="usersTab">
+            <i class="fa-solid fa-users" style="margin-right: 0.25rem;"></i> Users (<span id="usersTabCount">0</span>)
+          </button>
+        </div>
+
+        <!-- Dashboard Tab 1: Pending Items -->
+        <div id="pendingTab" class="dashboard-view active">
+          <div class="bulk-actions-bar" id="pendingBulkActions" style="display: none; gap: 0.5rem; margin-bottom: 1rem; align-items: center;">
+            <button id="btnBulkApprove" class="btn btn-success" style="width: auto; padding: 0.5rem 0.8rem; font-size: 0.8rem;">
+              <i class="fa-solid fa-check-double"></i> Approve Selected (<span class="selected-count">0</span>)
+            </button>
+            <button id="btnBulkReject" class="btn btn-danger" style="width: auto; padding: 0.5rem 0.8rem; font-size: 0.8rem;">
+              <i class="fa-solid fa-trash-can"></i> Reject Selected (<span class="selected-count">0</span>)
+            </button>
+          </div>
+          <div class="admin-table-container">
+            <table class="admin-list-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px; text-align: left;">
+                    <input type="checkbox" id="selectAllPending" class="admin-checkbox">
+                  </th>
+                  <th>Course Code & Title</th>
+                  <th>Department & Sem</th>
+                  <th>Contributor & Date</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pendingTableBody">
+                <!-- Dynamically loaded pending row rows -->
+              </tbody>
+            </table>
+          </div>
+          <div id="pendingEmptyState" class="empty-state" style="margin-top: 1rem; display: none;">
+            <i class="fa-regular fa-square-check empty-state-icon" style="color: var(--badge-approved-text);"></i>
+            <h3>All Caught Up!</h3>
+            <p>There are no pending submissions awaiting administrator review.</p>
+          </div>
+        </div>
+
+        <!-- Dashboard Tab 2: Approved Database Items -->
+        <div id="approvedTab" class="dashboard-view">
+          <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem;">
+            <div class="search-input-wrapper">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="adminApprovedSearch" class="search-input" placeholder="Quick search approved database...">
+            </div>
+            <div class="bulk-actions-bar" id="approvedBulkActions" style="display: none; gap: 0.5rem; align-items: center;">
+              <button id="btnBulkDeleteApproved" class="btn btn-danger" style="width: auto; padding: 0.5rem 0.8rem; font-size: 0.8rem;">
+                <i class="fa-solid fa-trash-can"></i> Delete Selected (<span class="selected-count">0</span>)
+              </button>
+            </div>
+          </div>
+          <div class="admin-table-container">
+            <table class="admin-list-table">
+              <thead>
+                <tr>
+                  <th style="width: 40px; text-align: left;">
+                    <input type="checkbox" id="selectAllApproved" class="admin-checkbox">
+                  </th>
+                  <th>Course Code & Title</th>
+                  <th>Department & Sem</th>
+                  <th>Uploaded Date</th>
+                  <th style="text-align: right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminApprovedTableBody">
+                <!-- Dynamically loaded approved row rows -->
+              </tbody>
+            </table>
+          </div>
+          <div id="approvedAdminEmptyState" class="empty-state" style="margin-top: 1rem; display: none;">
+            <i class="fa-regular fa-face-frown empty-state-icon"></i>
+            <h3>No Approved Papers Found</h3>
+            <p>There are no approved papers in the system or they don't match your quick search criteria.</p>
+          </div>
+        </div>
+
+        <!-- Dashboard Tab 3: Activity Logs -->
+        <div id="logsTab" class="dashboard-view">
+          <div class="logs-feed" id="logsFeed">
+            <!-- Loaded dynamically -->
+          </div>
+        </div>
+
+        <!-- Dashboard Tab 4: Users Management -->
+        <div id="usersTab" class="dashboard-view">
+          <div style="display:flex; gap:0.75rem; margin-bottom:1rem; align-items:center; flex-wrap:wrap;">
+            <div class="search-input-wrapper" style="flex:1; min-width:200px;">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="usersSearch" class="search-input" placeholder="Search by name or email...">
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <span id="userStatAll" class="users-filter-chip active" data-filter="all">All</span>
+              <span id="userStatBanned" class="users-filter-chip" data-filter="banned" style="background:rgba(239,68,68,0.12); color:#f87171;">Banned</span>
+            </div>
+          </div>
+          <div class="admin-table-container">
+            <table class="admin-list-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Email</th>
+                  <th>First Seen</th>
+                  <th>Last Active</th>
+                  <th style="text-align:right;">Status / Actions</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody">
+                <!-- Dynamically loaded -->
+              </tbody>
+            </table>
+          </div>
+          <div id="usersEmptyState" class="empty-state" style="margin-top:1rem; display:none;">
+            <i class="fa-solid fa-user-slash empty-state-icon" style="color:var(--text-muted);"></i>
+            <h3>No Users Found</h3>
+            <p>No registered users match your search.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Custom PDF/Image Inline Preview Modal -->
+  <div id="previewModal" class="modal-overlay">
+    <div class="modal-box preview-modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title" id="previewTitle">Paper Preview</h3>
+        <button class="btn-close-modal" id="closePreviewBtn" aria-label="Close preview">&times;</button>
+      </div>
+      <div class="modal-body" id="previewBody">
+        <!-- Will be dynamically populated with iframe (PDF), img (Images), or word alert -->
+      </div>
+      <div class="modal-footer">
+        <a href="" id="previewDownloadBtn" download class="btn btn-primary">
+          <i class="fa-solid fa-file-arrow-down"></i> Download File
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Edit Modal -->
+  <div id="editModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Edit Paper Details</h3>
+        <button class="btn-close-modal" id="closeEditBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="editPaperForm" onsubmit="return false;" class="form-layout" style="display: flex; flex-direction: column; gap: 1rem;">
+          <input type="hidden" id="editPaperId">
+          
+          <div class="filter-group">
+            <label for="editSubject" class="form-input-label">Department *</label>
+            <select id="editSubject" class="form-control" required>
+              <option value="AIS">Accounting &amp; Information Systems (AIS)</option>
+              <option value="Finance">Finance</option>
+              <option value="Marketing">Marketing</option>
+              <option value="Management">Management Studies</option>
+              <option value="MIS">Management Information Systems (MIS)</option>
+              <option value="IB">International Business (IB)</option>
+              <option value="THM">Tourism &amp; Hospitality Management (THM)</option>
+              <option value="BI">Banking &amp; Insurance (BI)</option>
+              <option value="OSL">Organization Strategy &amp; Leadership (OSL)</option>
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label for="editYear" class="form-input-label">Exam Year *</label>
+            <select id="editYear" class="form-control" required>
+              <option value="25-26">25-26</option>
+              <option value="24-25">24-25</option>
+              <option value="23-24">23-24</option>
+              <option value="22-23">22-23</option>
+              <option value="21-22">21-22</option>
+              <option value="20-21">20-21</option>
+              <option value="19-20">19-20</option>
+              <option value="18-19">18-19</option>
+              <option value="17-18">17-18</option>
+            </select>
+          </div>
+          
+          <div class="filter-group" style="grid-column: span 2;">
+            <label for="editCourseCode" class="form-input-label">Course Code *</label>
+            <input type="text" id="editCourseCode" class="form-control" required>
+          </div>
+          
+          <div class="filter-group" style="grid-column: span 2;">
+            <label for="editCourseTitle" class="form-input-label">Course Title *</label>
+            <input type="text" id="editCourseTitle" class="form-control" required>
+          </div>
+          
+          <div class="filter-group">
+            <label for="editSemester" class="form-input-label">Semester / Term *</label>
+            <select id="editSemester" class="form-control" required>
+              <option value="Mixed">Mixed</option>
+              <option value="1st">1st Semester (1-1)</option>
+              <option value="2nd">2nd Semester (1-2)</option>
+              <option value="3rd">3rd Semester (2-1)</option>
+              <option value="4th">4th Semester (2-2)</option>
+              <option value="5th">5th Semester (3-1)</option>
+              <option value="6th">6th Semester (3-2)</option>
+              <option value="7th">7th Semester (4-1)</option>
+              <option value="8th">8th Semester (4-2)</option>
+              <option value="MBA">MBA / Post-Grad</option>
+            </select>
+          </div>
+          
+          <div class="filter-group">
+            <label for="editExamType" class="form-input-label">Exam Type *</label>
+            <select id="editExamType" class="form-control" required>
+              <option value="Mixed">Mixed</option>
+              <option value="Mid 1">Mid 1</option>
+              <option value="Mid 2">Mid 2</option>
+              <option value="Final">Semester Final</option>
+              <option value="Term Test">Term Test / Quiz</option>
+            </select>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelEdit">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSaveEdit">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Suggest Correction Modal -->
+  <div id="correctionModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Suggest a Correction</h3>
+        <button class="btn-close-modal" id="closeCorrectionBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.8rem; margin-bottom: 0.5rem;">Notice a typo in the course code, title, or exam details? Please specify the correct information below so an administrator can review it.</p>
+        <form id="correctionForm" onsubmit="return false;" style="display:flex; flex-direction:column; gap:0.75rem;">
+          <input type="hidden" id="correctionPaperId">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+            <div class="filter-group">
+              <label for="correctionReporterName" class="form-input-label">Your Name *</label>
+              <input type="text" id="correctionReporterName" class="form-control" placeholder="John Doe" required>
+            </div>
+            <div class="filter-group">
+              <label for="correctionReporterEmail" class="form-input-label">Your Email (optional)</label>
+              <input type="email" id="correctionReporterEmail" class="form-control" placeholder="john@example.com">
+            </div>
+          </div>
+          <div class="filter-group" style="grid-column: span 2;">
+            <label for="correctionText" class="form-input-label">Describe the correction details *</label>
+            <textarea id="correctionText" class="form-control" style="height:100px; resize:vertical; font-family:inherit; font-size:0.875rem;" placeholder="e.g. The course title should be Financial Accounting, and course code is AIS-201 instead of AIS-101." required></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelCorrection">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSaveCorrection">Submit Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Corrections Modal (Admin) -->
+  <div id="viewCorrectionsModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 class="modal-title">Correction Reports</h3>
+        <button class="btn-close-modal" id="closeViewCorrectionsBtn" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body" id="viewCorrectionsBody" style="max-height: 50vh; overflow-y: auto;">
+        <!-- Dynamic list of reports -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnDismissCorrections">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Comments Modal -->
+  <div id="commentsModal" class="modal-overlay">
+    <div class="modal-box comments-modal-box">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:0.5rem;">
+          <i class="fa-solid fa-comments" style="color:var(--accent);"></i>
+          <h3 class="modal-title" id="commentsModalTitle">Comments</h3>
+        </div>
+        <button class="btn-close-modal" id="closeCommentsBtn" aria-label="Close comments">&times;</button>
+      </div>
+      <div class="modal-body comments-modal-body" id="commentsBody">
+        <!-- dynamically populated -->
+      </div>
+      <div class="comments-compose" id="commentsCompose">
+        <textarea id="commentTextarea" class="comments-textarea" placeholder="Write a comment… (max 1000 chars)" maxlength="1000" rows="3"></textarea>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:0.5rem;">
+          <span id="commentCharCount" style="font-size:0.72rem; color:var(--text-muted);">0 / 1000</span>
+          <button class="btn btn-primary" id="btnSubmitComment" style="width:auto; padding:0.5rem 1.1rem; font-size:0.85rem;">
+            <i class="fa-solid fa-paper-plane" style="margin-right:0.3rem;"></i>Post
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Back to Top Button -->
+  <button id="backToTopBtn" class="back-to-top" title="Go to top">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
+  <!-- Large File Notify Admin Modal -->
+  <div id="largeFileModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <i class="fa-solid fa-triangle-exclamation" style="color:#f59e0b; font-size:1.2rem;"></i>
+          <h3 class="modal-title">File Too Large — Notify Admin?</h3>
+        </div>
+        <button class="btn-close-modal" id="closeLargeFileBtn" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="large-file-info-banner" id="largeFileInfoBanner">
+          <i class="fa-solid fa-file-circle-exclamation"></i>
+          <div>
+            <strong id="largeFileNameDisplay">filename.pdf</strong>
+            <span id="largeFileSizeDisplay" style="font-size:0.75rem; color:var(--text-muted); margin-left:0.5rem;"></span>
+            <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.2rem;">This file exceeds the 100 MB direct upload limit. Send a request so the admin can arrange a large-file transfer.</div>
+          </div>
+        </div>
+        <form id="largeFileForm" onsubmit="return false;" style="display:flex; flex-direction:column; gap:0.9rem; margin-top:1rem;">
+          <input type="hidden" id="largeFileNameInput">
+          <input type="hidden" id="largeFileSizeInput">
+          <div class="form-row-2col">
+            <div class="filter-group">
+              <label for="largeFileSubject" class="form-input-label">Department</label>
+              <select id="largeFileSubject" class="form-control">
+                <option value="">Select (optional)</option>
+                <option value="AIS">Accounting &amp; Information Systems (AIS)</option>
+                <option value="Finance">Finance</option>
+                <option value="Marketing">Marketing</option>
+                <option value="Management">Management Studies</option>
+                <option value="MIS">Management Information Systems (MIS)</option>
+                <option value="IB">International Business (IB)</option>
+                <option value="THM">Tourism &amp; Hospitality Management (THM)</option>
+                <option value="BI">Banking &amp; Insurance (BI)</option>
+                <option value="OSL">Organization Strategy &amp; Leadership (OSL)</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label for="largeFileCourseCode" class="form-input-label">Course Code</label>
+              <input type="text" id="largeFileCourseCode" class="form-control" placeholder="e.g. AIS-301">
+            </div>
+          </div>
+          <div class="filter-group">
+            <label for="largeFileCourseTitle" class="form-input-label">Course Title</label>
+            <input type="text" id="largeFileCourseTitle" class="form-control" placeholder="e.g. Advanced Financial Accounting">
+          </div>
+          <div class="filter-group">
+            <label for="largeFileContact" class="form-input-label">Your Contact (Email / Phone) *</label>
+            <input type="text" id="largeFileContact" class="form-control" placeholder="e.g. student@du.ac.bd or 017xxxxxxxx" required>
+          </div>
+          <div class="filter-group">
+            <label for="largeFileNotes" class="form-input-label">Additional Notes</label>
+            <textarea id="largeFileNotes" class="form-control" style="height:80px; resize:vertical; font-family:inherit; font-size:0.875rem;" placeholder="Anything else the admin should know..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="btnCancelLargeFile">Cancel</button>
+        <button type="button" class="btn btn-warning" id="btnSendLargeFileRequest">
+          <i class="fa-solid fa-bell"></i> Send Request to Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Binds the application scripts -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

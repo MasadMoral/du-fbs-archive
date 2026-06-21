@@ -1,0 +1,16 @@
+# Python local virtual environment
+.venv/
+__pycache__/
+*.pyc
+
+# Local storage and database
+uploads/
+db.json
+db.json.bak
+users.json
+admin_activity.log
+*.log
+backups/
+run.sh
+.env
+*.env
